@@ -7,7 +7,7 @@ import { PALETA_CONFETI } from "../utils/paleta";
 import ConfettiGenerator from "confetti-js";
 
 const GanadoresSection = forwardRef<HTMLDivElement>((props, ref) => {
-    const { ganadores, setGanadores, setCantGanadores, setOpciones, setSortear, setMensajeG, setCantRuletasFinalizadas, setFinRuleta, setReset } = useContext(SorteoContext);
+    const { ganadores, setGanadores, setSortear, setMensajeG, setCantRuletasFinalizadas, setFinRuleta, setReset } = useContext(SorteoContext);
     const canvasGanador = useRef(null);
 
     useEffect(() => {
@@ -56,9 +56,7 @@ const GanadoresSection = forwardRef<HTMLDivElement>((props, ref) => {
         setSortear(false);
         setFinRuleta(false);
         setTimeout(() => {
-            setCantGanadores(1);
             setGanadores([]);
-            setOpciones([]);
             setMensajeG("");
             setCantRuletasFinalizadas(1);
         }, 300);

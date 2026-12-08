@@ -37,19 +37,20 @@ export default function GestorOpciones() {
         const nuevasOpciones = opciones.filter((_, i) => i !== index);
         setOpciones(nuevasOpciones);
         if (nuevasOpciones.length > 2 && nuevasOpciones.length <= cantGanadores + 1) {
-            const select = document.getElementById("selectGanadores") as HTMLSelectElement | null;
-
-            if (select) select.value = (nuevasOpciones.length - 1).toString();
             setCantGanadores(nuevasOpciones.length - 1);
         }
         if (nuevasOpciones.length <= 2) {
-            const select = document.getElementById("selectGanadores") as HTMLSelectElement | null;
-            if (select) select.value = "1";
             setCantGanadores(1);
         }
     };
 
-    const handleText = (e: ChangeEvent<HTMLInputElement>) => {
+    const vaciarLista = () => {
+        setOpciones([]);
+        setCantGanadores(1);
+        setMensajeG("");
+    };
+
+    const handleText =(e: ChangeEvent<HTMLInputElement>) => {
         setTexto(e.currentTarget.value);
     };
 
@@ -85,7 +86,18 @@ export default function GestorOpciones() {
         <div className="flex h-full w-full flex-col gap-2 overflow-hidden">
             <div className="flex items-baseline justify-between">
                 <h2 className="text-sm text-ink-2">Opciones</h2>
-                <span className="font-mono text-xs text-ink-3 tabular-nums">{opciones.length}</span>
+                <div className="flex items-baseline gap-3">
+                    {opciones.length > 0 && (
+                        <button
+                            onClick={vaciarLista}
+                            aria-label="Vaciar lista"
+                            className="text-xs text-ink-3 transition-colors duration-150 hover:text-ink"
+                        >
+                            Vaciar lista
+                        </button>
+                    )}
+                    <span className="font-mono text-xs text-ink-3 tabular-nums">{opciones.length}</span>
+                </div>
             </div>
 
             <div className="flex max-h-full w-full flex-1 flex-col gap-3 overflow-hidden">

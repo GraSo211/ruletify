@@ -1,0 +1,44 @@
+const CLAVE = "ruletify:v1";
+const MAX_GANADORES = 5;
+const MAX_LARGO = 40;
+
+export type OpcionGuardada = { opcion: string; color: string };
+export type EstadoGuardado = { opciones: OpcionGuardada[]; cantGanadores: number };
+
+function normalizarCantidad(valor: unknown, totalOpciones: number): number {
+    const n = typeof valor === "number" && Number.isInteger(valor) ? valor : 1;
+    if (totalOpciones < 2) return 1;
+    return Math.min(Math.max(n, 1), MAX_GANADORES, totalOpciones - 1);
+}
+
+export function cargarEstado(): EstadoGuardado {
+    const vacio: EstadoGuardado = { opciones: [], cantGanadores: 1 };
+    try {
+        const crudo = localStorage.getItem(CLAVE);
+        if (!crudo) return vacio;
+        const datos = JSON.parse(crudo);
+        if (!datos || typeof datos !== "object" || !Array.isArray(datos.opciones)) return vacio;
+
+        const vistos = new Set<string>();
+        const opciones: OpcionGuardada[] = [];
+        for (const item of datos.opciones) {
+            if (!item || typeof item.opcion !== "string" || typeof item.color !== "string") continue;
+            const nombre = item.opcion.trim().slice(0, MAX_LARGO);
+            const clave = nombre.toLowerCase();
+            if (nombre === "" || vistos.has(clave)) continue;
+            vistos.add(clave);
+            opciones.push({ opcion: nombre, color: item.color });
+        }
+        return { opciones, cantGanadores: normalizarCantidad(datos.cantGanadores, opciones.length) };
+    } catch {
+        return vacio;
+    }
+}
+
+export function guardarEstado(estado: EstadoGuardado): void {
+    try {
+        localStorage.setItem(CLAVE, JSON.stringify(estado));
+    } catch {
+        // localStorage no disponible o lleno: la app sigue funcionando sin persistir.
+    }
+}

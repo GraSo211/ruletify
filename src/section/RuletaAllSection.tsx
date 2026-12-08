@@ -3,6 +3,7 @@ import GestorDatosSorteo from "./GestorDatosSorteo";
 import GeneradorRuleta from "./GeneradorRuleta";
 import SorteoContext from "../context/SorteoContext";
 import GanadoresSection from "./GanadoresSection";
+import { cargarEstado, guardarEstado } from "../utils/almacenamiento";
 import "./RuletaAllSection.css";
 import { SwitchTransition, CSSTransition } from "react-transition-group";
 
@@ -12,8 +13,9 @@ type Opciones = {
 };
 
 export default function RuletaAllSection() {
-    const [cantGanadores, setCantGanadores] = useState(1);
-    const [opciones, setOpciones] = useState<Opciones[]>([]);
+    const [inicial] = useState(cargarEstado);
+    const [cantGanadores, setCantGanadores] = useState(inicial.cantGanadores);
+    const [opciones, setOpciones] = useState<Opciones[]>(inicial.opciones);
     const [ganadores, setGanadores] = useState<Opciones[]>([]);
     const [mensajeG, setMensajeG] = useState<string>("");
     const [sortear, setSortear] = useState<boolean>(false);
@@ -21,6 +23,11 @@ export default function RuletaAllSection() {
     const [cantRuletasFinalizadas, setCantRuletasFinalizadas] = useState(1);
     const nodeRef = useRef<HTMLDivElement>(null);
     const [reset, setReset] = useState<boolean>(false);
+
+    useEffect(() => {
+        guardarEstado({ opciones, cantGanadores });
+    }, [opciones, cantGanadores]);
+
     return (
         <div className="relative min-h-screen w-full flex flex-col lg:flex-row bg-page">
             <SorteoContext.Provider

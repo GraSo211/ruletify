@@ -24,6 +24,9 @@ export default function GeneradorRuleta() {
     const [ruletaActual, setRuletaActual] = useState<RuletaObject>({ opciones, nroGanador: 0, nombreGanador: "", colorGanador: "", vueltas: 0 });
 
     useEffect(() => {
+        // Durante un sorteo en curso (cantRuletasFinalizadas > 1) no se vuelve a sortear;
+        // al reiniciar vuelve a 1 y se genera un sorteo nuevo aunque las opciones no cambien.
+        if (cantRuletasFinalizadas > 1) return;
         setIndiceRuleta(0)
         const ruletasAct: RuletaObject[] = [];
         let opcionesRestantes = [...opciones];
@@ -52,7 +55,7 @@ export default function GeneradorRuleta() {
         }
 
         setRuletas(ruletasAct);
-    }, [cantGanadores, opciones, setGanadores]);
+    }, [cantGanadores, opciones, setGanadores, cantRuletasFinalizadas]);
 
     useEffect(() => {
         if (ruletas.length) {

@@ -1,10 +1,9 @@
-import { useContext, useRef, type ChangeEvent } from "react";
+import { useContext, type ChangeEvent } from "react";
 import SorteoContext from "../context/SorteoContext";
 import Icono from "./Icono";
 
 export default function SelectorGanadores() {
-  const { setCantGanadores, opciones, setMensajeG } = useContext(SorteoContext);
-  const selectCantGanadoresRef = useRef<HTMLSelectElement>(null);
+  const { cantGanadores, setCantGanadores, opciones, setMensajeG } = useContext(SorteoContext);
 
   const handleChange = (e: ChangeEvent<HTMLSelectElement>) => {
     const valorSelect = parseInt(e.currentTarget.value);
@@ -13,7 +12,6 @@ export default function SelectorGanadores() {
       return;
     }
     setMensajeG("Ingresa más opciones");
-    if (selectCantGanadoresRef.current) selectCantGanadoresRef.current.value = "1";
     setCantGanadores(1);
   };
 
@@ -24,7 +22,7 @@ export default function SelectorGanadores() {
       </label>
       <div className="relative">
         <select
-          ref={selectCantGanadoresRef}
+          value={cantGanadores}
           onChange={handleChange}
           id="selectGanadores"
           className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-line bg-raised pl-3 pr-10 text-sm text-ink transition-colors duration-150 hover:border-line-strong"
