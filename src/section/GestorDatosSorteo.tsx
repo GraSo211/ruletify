@@ -1,35 +1,24 @@
-import React, { useContext, forwardRef } from "react";
+import React, { forwardRef } from "react";
 import "../styles/sorteo.css";
 import SelectorGanadores from "../components/SelectorGanadores";
 import GestorOpciones from "../components/GestorOpciones";
-import SorteoContext from "../context/SorteoContext";
 import BotonComenzar from "../components/BotonComenzar";
 
 const GestorDatosSorteo = forwardRef<HTMLDivElement>((props, ref) => {
-  const {  } = useContext(SorteoContext);
-
   return (
     <div
       ref={ref}
-      className="relative z-10 w-full lg:w-[33%] min-h-screen lg:min-h-0 p-5 lg:p-6 flex flex-col justify-start items-center gap-5 glass-panel border-r border-white/5"
+      className="relative z-10 flex min-h-screen w-full flex-col items-stretch justify-start gap-6 border-r border-line bg-deep p-6 lg:min-h-0 lg:w-[33%] lg:max-w-[440px]"
       id="gestorDatos"
     >
-      <header className="w-full">
-        <div className="divRainbow rounded-xl p-[2px] shadow-glow-pink">
-          <span className="w-full h-full flex justify-center items-center bg-night-800 rounded-[10px] px-4 py-5">
-            <h1 className="h1 font-display tracking-wider text-5xl sm:text-6xl 2xl:text-7xl">
-              RULETIFY
-            </h1>
-          </span>
-        </div>
-        <p className="text-muted text-center mt-2 text-sm 2xl:text-base">
-          Crea sorteos al azar con estilo
-        </p>
+      <header className="flex flex-col gap-1">
+        <h1 className="text-lg font-medium leading-none text-ink">Ruletify</h1>
+        <p className="text-sm text-ink-2">Sorteos con ruleta, hasta 5 ganadores</p>
       </header>
 
       <SelectorGanadores />
       <GestorOpciones />
-      {window.innerWidth < 1000 ? <BotonComenzar /> : ""}
+      {window.innerWidth < 1000 ? <div className="flex justify-center"><BotonComenzar /></div> : ""}
     </div>
   );
 });

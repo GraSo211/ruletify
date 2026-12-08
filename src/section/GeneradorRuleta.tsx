@@ -84,8 +84,8 @@ export default function GeneradorRuleta() {
     }
 
     return (
-        <div className="relative z-10 min-h-screen w-full xl:w-[67%] flex-col items-start hidden xl:flex" id="genRuletas">
-            <div className="flex flex-row w-full min-h-[180px] bg-night-800/60 border-b border-white/5 justify-evenly items-center p-4 gap-4">
+        <div className="relative z-10 hidden min-h-screen w-full flex-col items-start xl:flex xl:flex-1" id="genRuletas">
+            <div className="flex min-h-[180px] w-full flex-row items-center justify-evenly gap-4 border-b border-line bg-card p-4">
                 {ruletas.map((ruleta, index) => (
                     <Ruleta
                         key={index}
@@ -96,15 +96,15 @@ export default function GeneradorRuleta() {
                         girar={sortear && indiceRuleta === index}
                         manejarFinDeGiro={manejarFinDeGiro}
                         vueltas={ruleta.vueltas}
-                        tamañoTexto="text-sm xl:text-3xl"
+                        tamañoTexto="text-xs xl:text-sm"
                         filtroGris={index !== 0 ? "ruleta" : ""}
-                        anchoPestillo={window.innerWidth > 1024 ? 40 : 20}
+                        anchoPestillo={window.innerWidth > 1024 ? 20 : 12}
                     />
                 ))}
             </div>
 
             <div className="flex-1 w-full flex justify-center p-6 flex-row xl:flex-wrap items-center gap-6 relative" id="contRuletas">
-                <div className="relative p-8 rounded-full bg-night-800/40 border border-white/5 shadow-inner-glow">
+                <div className="relative p-8">
                     <Ruleta
                         id="principal"
                         opcionesP={ruletaActual.opciones || [{ opcion: "", color: "" }]}
@@ -114,9 +114,9 @@ export default function GeneradorRuleta() {
                         girar={sortear && indiceRuleta === ruletas.indexOf(ruletaActual)}
                         manejarFinDeGiro={manejarFinDeGiro}
                         vueltas={ruletaActual.vueltas}
-                        tamañoTexto="text-5xl"
+                        tamañoTexto="text-4xl"
                         filtroGris=""
-                        anchoPestillo={window.innerWidth > 1024 ? 80 : 40}
+                        anchoPestillo={window.innerWidth > 1024 ? 44 : 28}
                     />
                 </div>
             </div>

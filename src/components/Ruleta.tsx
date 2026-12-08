@@ -41,6 +41,40 @@ function rellenarCirculo(ctx: CanvasRenderingContext2D, color: string, posicionX
     ctx.closePath();
 }
 
+function decorarRuleta(ctx: CanvasRenderingContext2D, tamano: number, opciones: Opciones[]) {
+    const centro = tamano / 2;
+    const radio = tamano * 0.48;
+
+    // Divisiones entre sectores
+    if (opciones.length > 1) {
+        ctx.strokeStyle = "#141415";
+        ctx.lineWidth = Math.max(1.5, tamano * 0.004);
+        for (let i = 0; i < opciones.length; i++) {
+            const angulo = ((360 / opciones.length) * i * Math.PI) / 180;
+            ctx.beginPath();
+            ctx.moveTo(centro, centro);
+            ctx.lineTo(centro + radio * Math.cos(angulo), centro + radio * Math.sin(angulo));
+            ctx.stroke();
+        }
+    }
+
+    // Aro exterior
+    ctx.beginPath();
+    ctx.arc(centro, centro, radio, 0, Math.PI * 2);
+    ctx.strokeStyle = "#141415";
+    ctx.lineWidth = Math.max(3, tamano * 0.012);
+    ctx.stroke();
+
+    // Eje central
+    ctx.beginPath();
+    ctx.arc(centro, centro, tamano * 0.05, 0, Math.PI * 2);
+    ctx.fillStyle = "#19191b";
+    ctx.fill();
+    ctx.lineWidth = Math.max(2, tamano * 0.006);
+    ctx.strokeStyle = "#e0a84a";
+    ctx.stroke();
+}
+
 const Ruleta = function Ruleta({ id, opcionesP, nombreGanador, anchoAlto, girar, manejarFinDeGiro, vueltas, tamañoTexto, filtroGris, anchoPestillo }: RuletaProps) {
     const { sortear, finRuleta, cantRuletasFinalizadas, setCantRuletasFinalizadas, cantGanadores, setReset, reset } = useContext(SorteoContext);
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -53,8 +87,9 @@ const Ruleta = function Ruleta({ id, opcionesP, nombreGanador, anchoAlto, girar,
                 if (!canvas) return;
                 const ctx = canvas.getContext("2d");
                 if (!ctx) return;
-                ctx.fillStyle = "#080a10";
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                crearCirculo(ctx, canvas.width / 2, canvas.width / 2, canvas.width * 0.48, opcionesP, 0);
+                decorarRuleta(ctx, canvas.width, opcionesP);
                 canvas.style.transform = `rotate(0deg)`;
                 spanGanadorRef.current?.classList.add("hidden");
             }, 500)
@@ -92,7 +127,9 @@ const Ruleta = function Ruleta({ id, opcionesP, nombreGanador, anchoAlto, girar,
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
+        ctx.clearRect(0, 0, anchoAlto, anchoAlto);
         crearCirculo(ctx, anchoAlto / 2, anchoAlto / 2, anchoAlto * 0.48, opcionesP, 0);
+        decorarRuleta(ctx, anchoAlto, opcionesP);
     }, [opcionesP]);
 
     useEffect(() => {
@@ -103,22 +140,25 @@ const Ruleta = function Ruleta({ id, opcionesP, nombreGanador, anchoAlto, girar,
 
     return (
         <div className="flex flex-col p-1 relative justify-center items-center">
-            <img
-                src="/triangulo.png"
+            <svg
                 width={anchoPestillo}
-                className="absolute -top-3 left-1/2 -translate-x-1/2 z-[60] drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)]"
-                alt="pestillo"
-            />
+                viewBox="0 0 24 28"
+                className="absolute -top-3 left-1/2 z-[60] -translate-x-1/2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
+                aria-hidden="true"
+            >
+                <path d="M12 27 2 6a11 11 0 0 1 20 0z" fill="#e0a84a" stroke="#141415" strokeWidth="1.5" strokeLinejoin="round" />
+                <circle cx="12" cy="9" r="2.5" fill="#141415" />
+            </svg>
             <canvas
                 width={anchoAlto}
                 height={anchoAlto}
-                className={"rounded-full relative bg-night-900 ring-2 ring-white/10 shadow-glow-pink " + filtroGris}
+                className={"relative rounded-full bg-page shadow-[0_24px_48px_rgba(0,0,0,0.45)] " + filtroGris}
                 ref={canvasRef}
             ></canvas>
             <span
                 ref={spanGanadorRef}
                 id={"ruleta-" + id}
-                className={"text-center text-white absolute font-bold px-4 py-2 rounded-full bg-black/40 backdrop-blur hidden " + tamañoTexto}
+                className={"absolute hidden max-w-[90%] truncate rounded-full border border-line-strong bg-card px-4 py-2 text-center font-medium text-ink " + tamañoTexto}
             >
                 {nombreGanador}
             </span>

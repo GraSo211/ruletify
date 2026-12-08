@@ -1,42 +1,12 @@
-import { useContext, useEffect, useRef } from "react";
+import { useContext } from "react";
 import SorteoContext from "../context/SorteoContext";
-import "./BotonComenzar.css";
-// @ts-ignore
-import ConfettiGenerator from "confetti-js";
 
 export default function BotonComenzar() {
     const { setMensajeG, opciones, cantGanadores, setSortear } = useContext(SorteoContext);
-    const canvasRef = useRef(null);
-
-    useEffect(() => {
-        if (canvasRef.current) {
-            const confettiConfig = {
-                target: canvasRef.current,
-                max: window.innerWidth < 1000 ? 20 : 100,
-                size: window.innerWidth < 1000 ? 4 : 10,
-                animate: true,
-                props: ["square", "triangle", "line"],
-                colors: [
-                    [255, 46, 125],
-                    [139, 92, 246],
-                    [34, 211, 238],
-                    [245, 158, 11],
-                ],
-                clock: "50",
-                rotate: false,
-                width: window.innerWidth * 5,
-                height: window.innerWidth < 1000 ? 500 : 1000,
-                start_from_edge: false,
-                respawn: true,
-            };
-            var confetti = new ConfettiGenerator(confettiConfig);
-            confetti.render();
-        }
-    }, []);
 
     const handleClick = () => {
         if (opciones.length < 2) {
-            setMensajeG("Ingresa al menos 2 opciones.");
+            setMensajeG("Ingresa al menos 2 opciones");
             return;
         }
         document.getElementById("gestorDatos")?.classList.add("pointer-events-none");
@@ -63,15 +33,10 @@ export default function BotonComenzar() {
     return (
         <button
             id="boton"
-            className="relative z-10 w-[95%] max-w-xl min-h-20 max-h-40 rounded-2xl overflow-hidden bg-linear-to-r from-accent-pink via-accent-violet to-accent-cyan p-[2px] shadow-glow-pink transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] group/boton"
+            className="relative z-10 flex h-12 w-[calc(100%-32px)] max-w-sm items-center justify-center rounded-[10px] bg-brass px-5 text-base font-medium text-on-brass shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] transition-[background-color,transform] duration-150 hover:bg-brass-hover active:scale-[0.98]"
             onClick={handleClick}
         >
-            <div className="w-full h-full grid place-content-center rounded-2xl bg-night-900/90 relative overflow-hidden">
-                <canvas id="canvas-boton" height={100} width={100} ref={canvasRef} className="absolute w-full h-full top-0 opacity-60"></canvas>
-                <span className="relative z-10 flex items-center gap-3 font-display text-3xl tracking-[0.15em] text-white uppercase">
-                    ¡Girar!
-                </span>
-            </div>
+            Girar
         </button>
     );
 }

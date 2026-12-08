@@ -3,8 +3,7 @@
     inset: 0;
     z-index: 1000;
     place-content: center;
-    font-weight: bold;
-    background-color: var(--night-900);
+    background-color: var(--color-page);
     overflow: hidden;
 }
 
@@ -17,11 +16,11 @@
 }
 
 .animateUp {
-    animation: desplazarArriba 1s 0.5s forwards;
+    animation: desplazarArriba 1s var(--ease-out-soft) 0.5s forwards;
 }
 
 .animateDown {
-    animation: desplazarAbajo 1s 0.5s forwards;
+    animation: desplazarAbajo 1s var(--ease-out-soft) 0.5s forwards;
 }
 
 .animateUpReversa {
@@ -30,42 +29,6 @@
 
 .animateDownReversa {
     animation: desplazarAbajo 0.5s reverse forwards;
-}
-
-.preloader-title {
-    background: linear-gradient(
-        90deg,
-        var(--accent-pink),
-        var(--accent-violet),
-        var(--accent-cyan),
-        var(--accent-amber),
-        var(--accent-pink)
-    );
-    background-size: 300% 100%;
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    animation: gradientShift 5s linear infinite;
-}
-
-.preloader-frame {
-    background: linear-gradient(
-        135deg,
-        var(--accent-pink),
-        var(--accent-violet),
-        var(--accent-cyan)
-    );
-    background-size: 200% 200%;
-    animation: gradientShift 5s linear infinite;
-}
-
-@keyframes gradientShift {
-    0% {
-        background-position: 0% 50%;
-    }
-    100% {
-        background-position: 300% 50%;
-    }
 }
 
 @keyframes desplazarArriba {

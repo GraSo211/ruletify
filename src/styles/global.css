@@ -1,58 +1,60 @@
 @import "tailwindcss";
 
 @theme {
-    /* ---------- Colores ---------- */
-    --color-night-900: #080a10;
-    --color-night-800: #0d1018;
-    --color-night-700: #131724;
-    --color-night-600: #1a1f2e;
-    --color-night-500: #232a3d;
+    /* ---------- Neutrales (grafito) ---------- */
+    --color-deep: #0f0f10;
+    --color-page: #141415;
+    --color-card: #19191b;
+    --color-raised: #232325;
 
-    --color-accent-pink: #ff2e7d;
-    --color-accent-violet: #8b5cf6;
-    --color-accent-cyan: #22d3ee;
-    --color-accent-amber: #f59e0b;
-    --color-accent-emerald: #10b981;
+    --color-ink: #ededed;
+    --color-ink-2: #a1a1a6;
+    --color-ink-3: #85858b;
 
-    --color-muted: #94a3b8;
+    --color-line: rgb(237 237 237 / 0.08);
+    --color-line-strong: rgb(237 237 237 / 0.16);
+
+    /* ---------- Acento (latón) ---------- */
+    --color-brass: #e0a84a;
+    --color-brass-hover: #e8b862;
+    --color-on-brass: #1a1408;
+
+    --color-negative: #e5484d;
 
     /* ---------- Tipografías ---------- */
-    --font-display: "Bebas Neue", cursive;
-    --font-body: "Space Grotesk", sans-serif;
+    --font-sans: "Space Grotesk", system-ui, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, monospace;
 
-    /* ---------- Sombras ---------- */
-    --shadow-glow-pink: 0 0 30px rgba(255, 46, 125, 0.35);
-    --shadow-glow-violet: 0 0 30px rgba(139, 92, 246, 0.35);
-    --shadow-glow-cyan: 0 0 30px rgba(34, 211, 238, 0.35);
-    --shadow-glow-amber: 0 0 30px rgba(245, 158, 11, 0.35);
-    --shadow-inner-glow: inset 0 0 40px rgba(255, 255, 255, 0.03);
-
-    /* ---------- Animaciones ---------- */
-    --animate-spin-slow: spin 12s linear infinite;
-    --animate-float: float 6s ease-in-out infinite;
-    --animate-pulse-glow: pulseGlow 2.5s ease-in-out infinite;
-    --animate-shimmer: shimmer 2.5s linear infinite;
-
-    @keyframes float {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-10px); }
-    }
-
-    @keyframes pulseGlow {
-        0%, 100% { box-shadow: 0 0 20px rgba(255, 46, 125, 0.25); }
-        50% { box-shadow: 0 0 45px rgba(255, 46, 125, 0.55); }
-    }
-
-    @keyframes shimmer {
-        0% { background-position: -200% 0; }
-        100% { background-position: 200% 0; }
-    }
+    /* ---------- Movimiento ---------- */
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Comportamiento previo de Tailwind 3: puntero de mano en botones */
 @layer base {
+    html {
+        background-color: var(--color-page);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+    }
+
     button:not(:disabled),
     [role="button"]:not(:disabled) {
         cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brass);
+        outline-offset: 2px;
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: var(--color-line-strong);
+        border-radius: 4px;
     }
 }

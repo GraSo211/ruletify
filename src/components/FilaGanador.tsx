@@ -6,12 +6,17 @@ interface FilaGanadorProps {
 
 export default function FilaGanador({ numero, nombre, color }: FilaGanadorProps) {
     return (
-        <tr
-            className="border-4 h-12 2xl:h-16 border-night-700 font-bold text-lg sm:text-xl"
-            style={{ backgroundColor: color, textShadow: "0 1px 2px rgba(255,255,255,0.45)" }}
-        >
-            <td className="px-3 py-2 text-night-900">{numero}</td>
-            <td className="px-3 py-2 text-night-900 text-left">{nombre}</td>
-        </tr>
+        <li className="ticket flex h-14 w-full items-stretch overflow-hidden rounded-xl border border-line bg-card">
+            <span className="flex w-16 flex-col items-center justify-center gap-1 border-r border-dashed border-line-strong">
+                <span className="font-mono text-[11px] leading-none text-ink-3">Nº</span>
+                <span className="font-mono text-base leading-none text-ink tabular-nums">
+                    {String(numero).padStart(2, "0")}
+                </span>
+            </span>
+            <span className="flex flex-1 items-center gap-3 px-4">
+                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true"></span>
+                <span className="truncate text-base text-ink">{nombre}</span>
+            </span>
+        </li>
     );
 }

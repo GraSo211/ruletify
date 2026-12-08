@@ -1,6 +1,7 @@
-import { hsvToRgb, hexToRgb, colorDistance, rgbToHex } from "../utils/color";
 import ElementoOpcion from "../components/ElementoOpcion";
 import CartelProblema from "../components/CartelProblema";
+import Icono from "../components/Icono";
+import { PALETA_RULETA } from "../utils/paleta";
 import { useContext, useRef, useState, type ChangeEvent } from "react";
 import SorteoContext from "../context/SorteoContext";
 
@@ -9,27 +10,27 @@ export default function GestorOpciones() {
 
     const [texto, setTexto] = useState("");
 
-    const colores = useRef<string[]>([]);
-
     const inputOpcionRef = useRef<HTMLInputElement>(null);
 
-    function getRandomColor() {
-        const threshold = 10;
-        const numAzarHue = Math.random();
-        const numAzarSat = Math.random() * 0.3 + 0.65;
-        const numAzarVal = Math.random() * 0.2 + 0.75;
-        const colorRgb = hsvToRgb(numAzarHue, numAzarSat, numAzarVal);
-        const colorHex = rgbToHex(colorRgb);
+    function siguienteColor() {
+        const usados = opciones.map((o) => o.color);
+        const primero = opciones[0]?.color;
+        const ultimo = opciones[opciones.length - 1]?.color;
+        const vecinos = (c: string) => c !== primero && c !== ultimo;
 
-        for (let col of colores.current) {
-            const existingColorRgb = hexToRgb(col);
-            if (colorDistance(colorRgb, existingColorRgb) < threshold) {
-                return getRandomColor();
+        // Primero colores de la paleta sin usar que no choquen con los vecinos del nuevo sector.
+        const libre = PALETA_RULETA.find((c) => !usados.includes(c) && vecinos(c));
+        if (libre) return libre;
+
+        // Paleta agotada: variar la luminosidad en cada vuelta para obtener colores distintos.
+        for (let vuelta = 1; vuelta < 6; vuelta++) {
+            const l = vuelta % 2 ? 62 - vuelta * 4 : 38 + vuelta * 4;
+            for (let i = 0; i < PALETA_RULETA.length; i++) {
+                const c = `hsl(${(i * 30 + vuelta * 11) % 360} 45% ${l}%)`;
+                if (!usados.includes(c) && vecinos(c)) return c;
             }
         }
-
-        colores.current.push(colorHex);
-        return colorHex;
+        return PALETA_RULETA.find(vecinos) ?? PALETA_RULETA[0];
     }
 
     const eliminarOpcion = (index: number) => {
@@ -49,7 +50,7 @@ export default function GestorOpciones() {
     };
 
     const handleText = (e: ChangeEvent<HTMLInputElement>) => {
-        setTexto(e.currentTarget.value.toUpperCase());
+        setTexto(e.currentTarget.value);
     };
 
     const handleSubmitInput = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -59,23 +60,19 @@ export default function GestorOpciones() {
     };
 
     const handleClickInput = () => {
-        const color = getRandomColor();
-        const opcionesAct = [...opciones];
+        const nombre = texto.trim();
 
-        if (texto === undefined || texto === null || texto.trim() === "") {
-            setMensajeG("Ingresa un valor.");
+        if (nombre === "") {
+            setMensajeG("Ingresa un valor");
             return;
         }
 
-        for (let i = 0; i < opciones.length; i++) {
-            if (opciones[i].opcion === texto) {
-                setMensajeG("El valor ingresado ya existe.");
-                return;
-            }
+        if (opciones.some((o) => o.opcion.toLowerCase() === nombre.toLowerCase())) {
+            setMensajeG("El valor ya existe");
+            return;
         }
 
-        opcionesAct.push({ opcion: texto, color: color });
-        setOpciones(opcionesAct);
+        setOpciones([...opciones, { opcion: nombre, color: siguienteColor() }]);
 
         if (inputOpcionRef.current) {
             inputOpcionRef.current.value = "";
@@ -85,46 +82,34 @@ export default function GestorOpciones() {
     };
 
     return (
-        <div className="flex flex-col overflow-hidden gap-4 h-full w-full p-1">
-            <h2 className="font-display text-2xl md:text-3xl text-white tracking-wide">
-                Opciones del sorteo
-            </h2>
+        <div className="flex h-full w-full flex-col gap-2 overflow-hidden">
+            <div className="flex items-baseline justify-between">
+                <h2 className="text-sm text-ink-2">Opciones</h2>
+                <span className="font-mono text-xs text-ink-3 tabular-nums">{opciones.length}</span>
+            </div>
 
-            <div className="flex flex-col items-center gap-3 max-h-full w-full flex-1 overflow-hidden">
-                <div className="flex flex-row w-full gap-2">
+            <div className="flex max-h-full w-full flex-1 flex-col gap-3 overflow-hidden">
+                <div className="flex w-full flex-row gap-2">
                     <input
                         ref={inputOpcionRef}
                         onChange={handleText}
                         onKeyDown={handleSubmitInput}
-                        placeholder="Escribe una opción..."
-                        className="flex-1 rounded-xl bg-night-700 border border-white/10 text-white placeholder:text-muted font-medium appearance-none p-3 2xl:text-xl focus:border-accent-pink focus:ring-1 focus:ring-accent-pink outline-hidden transition"
+                        placeholder="Nueva opción"
+                        maxLength={40}
+                        aria-label="Nueva opción"
+                        className="h-10 flex-1 rounded-lg border border-line bg-raised px-3 text-sm text-ink placeholder:text-ink-3 transition-colors duration-150 hover:border-line-strong focus:border-brass focus:outline-hidden"
                     />
                     <button
                         onClick={handleClickInput}
-                        className="aspect-square flex justify-center items-center rounded-xl bg-linear-to-br from-accent-violet to-accent-cyan text-white font-bold text-2xl hover:brightness-110 active:scale-95 transition shadow-glow-violet"
+                        className="flex size-10 items-center justify-center rounded-lg border border-line bg-raised text-ink transition-[background-color,transform] duration-150 hover:bg-card active:scale-[0.97]"
                         aria-label="Agregar opción"
                     >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="icon icon-tabler icon-tabler-plus self-center"
-                            width="32"
-                            height="32"
-                            viewBox="0 0 24 24"
-                            strokeWidth="2.5"
-                            stroke="currentColor"
-                            fill="none"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                            <path d="M12 5l0 14" />
-                            <path d="M5 12l14 0" />
-                        </svg>
+                        <Icono nombre="mas" tamano={18} />
                     </button>
                 </div>
 
-                <div className="w-full h-full relative overflow-x-hidden overflow-y-scroll barra-scroll pr-2">
-                    <ul className="w-full flex flex-col gap-3 pb-2">
+                <div className="barra-scroll relative h-full w-full overflow-x-hidden overflow-y-auto pr-2">
+                    <ul className="flex w-full flex-col gap-2 pb-2">
                         {opciones.map((opcion, index) => (
                             <ElementoOpcion key={index} texto={opcion.opcion} color={opcion.color} eliminarOpcion={eliminarOpcion} index={index}></ElementoOpcion>
                         ))}

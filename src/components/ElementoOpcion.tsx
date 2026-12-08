@@ -1,3 +1,5 @@
+import Icono from "./Icono";
+
 interface ElementoOpcion {
   texto: string;
   color: string;
@@ -11,39 +13,20 @@ export default function ElementoOpcion({
   index,
   eliminarOpcion,
 }: ElementoOpcion) {
-  const handleEliminar = () => {
-    eliminarOpcion(index);
-  };
-
   return (
-    <li className="flex w-full h-auto group/item">
-      <p
-        className="text-white rounded-l-xl font-bold p-3 w-full shadow-inner-glow text-sm md:text-base truncate"
-        style={{ backgroundColor: color, textShadow: "0 1px 2px rgba(0,0,0,0.5)" }}
-      >
-        {texto}
-      </p>
+    <li className="flex h-10 w-full items-center gap-3 rounded-lg border border-line bg-card pl-3 pr-1">
+      <span className="w-6 font-mono text-xs text-ink-3 tabular-nums">
+        {String(index + 1).padStart(2, "0")}
+      </span>
+      <span className="h-4 border-l border-dashed border-line-strong" aria-hidden="true"></span>
+      <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true"></span>
+      <p className="flex-1 truncate text-sm text-ink">{texto}</p>
       <button
-        onClick={handleEliminar}
-        className="aspect-square flex justify-center items-center rounded-r-xl bg-night-600 border-y border-r border-white/10 text-rose-400 hover:bg-rose-500 hover:text-white transition active:scale-95"
+        onClick={() => eliminarOpcion(index)}
+        className="flex size-8 items-center justify-center rounded-md text-ink-3 transition-colors duration-150 hover:bg-raised hover:text-ink"
         aria-label="Eliminar opción"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="icon icon-tabler icon-tabler-x"
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          strokeWidth="2.5"
-          stroke="currentColor"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-          <path d="M18 6l-12 12" />
-          <path d="M6 6l12 12" />
-        </svg>
+        <Icono nombre="x" />
       </button>
     </li>
   );

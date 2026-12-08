@@ -17,16 +17,20 @@ export default function CartelProblema() {
         if (mensajeG && spanCartelProblema.current) {
             spanCartelProblema.current.classList.add("fadeM");
             spanCartelProblema.current.classList.remove("hidden");
+            // Respaldo por si la animación no corre (p. ej. prefers-reduced-motion).
+            const t = setTimeout(handleAnimacionEnd, 3000);
+            return () => clearTimeout(t);
         }
     }, [mensajeG]);
 
     return (
         <span
             onAnimationEnd={handleAnimacionEnd}
-            className="w-full h-full absolute top-0 left-0 hidden bg-night-900/85 backdrop-blur-md font-display text-3xl md:text-5xl text-center text-white z-[1000] p-6"
+            role="status"
+            className="absolute inset-x-0 top-0 z-50 hidden rounded-lg border border-line-strong bg-raised px-3 py-2 text-sm text-ink shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
             ref={spanCartelProblema}
         >
-            <p className="text-gradient">{mensajeG}</p>
+            {mensajeG}
         </span>
     );
 }
