@@ -2,6 +2,8 @@ import { useContext, useEffect, useState } from "react";
 import Ruleta from "../components/Ruleta";
 import SorteoContext from "../context/SorteoContext";
 import BotonComenzar from "../components/BotonComenzar";
+import { elegirIndice, vueltasParaGanador } from "../utils/ruleta";
+import type { OpcionGuardada as Opciones } from "../utils/almacenamiento";
 
 interface RuletaObject {
     opciones: Opciones[];
@@ -11,10 +13,6 @@ interface RuletaObject {
     vueltas: number;
 }
 
-type Opciones = {
-    opcion: string;
-    color: string;
-};
 
 export default function GeneradorRuleta() {
     const { cantGanadores, setGanadores, opciones, sortear, setFinRuleta, cantRuletasFinalizadas, setCantRuletasFinalizadas } = useContext(SorteoContext);
@@ -33,10 +31,11 @@ export default function GeneradorRuleta() {
         const ganadoresP: Opciones[] = [];
 
         for (let i = 0; i < cantGanadores; i++) {
-            const nroGanador: number = Math.floor(Math.random() * opcionesRestantes.length);
+            const nroGanador: number = elegirIndice(opcionesRestantes);
             const colorDelGanador: string = opcionesRestantes[nroGanador]?.color || '';
             const nombreGanador: string = opcionesRestantes[nroGanador]?.opcion || '';
-            const vueltas = definirVueltas(opcionesRestantes, nroGanador);
+            const pesoGanador: number = opcionesRestantes[nroGanador]?.peso ?? 1;
+            const vueltas = vueltasParaGanador(opcionesRestantes, nroGanador);
 
             ruletasAct.push({
                 opciones: opcionesRestantes,
@@ -47,7 +46,7 @@ export default function GeneradorRuleta() {
             });
 
             opcionesRestantes = opcionesRestantes.filter((_, index) => index !== nroGanador);
-            ganadoresP.push({ opcion: nombreGanador, color: colorDelGanador });
+            ganadoresP.push({ opcion: nombreGanador, color: colorDelGanador, peso: pesoGanador });
         }
 
         if (ganadoresP.length > 0) {
@@ -71,20 +70,6 @@ export default function GeneradorRuleta() {
 
         if (cantGanadores == cantRuletasFinalizadas) setFinRuleta(true)
     };
-
-    function definirVueltas(opciones: Opciones[], nroGanador: number) {
-        const anguloInicialGanador = (360 / opciones.length) * nroGanador;
-        const anguloFinalGanador = anguloInicialGanador + 360 / opciones.length;
-        const diferencia = anguloFinalGanador - anguloInicialGanador;
-        const centrador = diferencia / 2 - 30;
-
-        let nroAleatorizarVuelta = Math.floor(Math.random() * (diferencia / 2 - 1));
-        if (Math.floor(Math.random() * 2) === 0) {
-            nroAleatorizarVuelta = -nroAleatorizarVuelta;
-        }
-
-        return 360 * 10 - 120 - anguloInicialGanador - centrador + nroAleatorizarVuelta;
-    }
 
     return (
         <div className="relative z-10 hidden min-h-screen w-full flex-col items-start xl:flex xl:flex-1" id="genRuletas">
@@ -110,7 +95,7 @@ export default function GeneradorRuleta() {
                 <div className="relative p-8">
                     <Ruleta
                         id="principal"
-                        opcionesP={ruletaActual.opciones || [{ opcion: "", color: "" }]}
+                        opcionesP={ruletaActual.opciones || [{ opcion: "", color: "", peso: 1 }]}
                         nombreGanador={ruletaActual.nombreGanador}
                         anchoAlto={window.innerWidth < 1024 ? window.innerWidth / 1.1 : window.innerWidth / 3.5}
                         cantGanador={cantGanadores}

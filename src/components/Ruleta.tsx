@@ -1,11 +1,9 @@
 import React, { useContext, useEffect, useRef } from "react";
 import "../styles/sorteo.css";
 import SorteoContext from "../context/SorteoContext";
+import { sectores } from "../utils/ruleta";
+import type { OpcionGuardada as Opciones } from "../utils/almacenamiento";
 
-type Opciones = {
-    opcion: string;
-    color: string;
-};
 
 interface RuletaProps {
     id?: string;
@@ -22,14 +20,10 @@ interface RuletaProps {
 }
 
 function crearCirculo(ctx: CanvasRenderingContext2D, posicionX: number, posicionY: number, radio: number, opciones: Opciones[], incremento: number) {
-    let anguloFinalInicial = 0;
-
-    for (let i = 0; i < opciones.length; i++) {
-        const anguloInicio = anguloFinalInicial;
-        const anguloFinal = ((360 / opciones.length) * (i + 1) * Math.PI) / 180;
-        anguloFinalInicial = anguloFinal;
-        rellenarCirculo(ctx, opciones[i].color, posicionX, posicionY, radio, anguloInicio + incremento, anguloFinal + incremento);
-    }
+    const aRadianes = (grados: number) => (grados * Math.PI) / 180;
+    sectores(opciones).forEach((sector, i) => {
+        rellenarCirculo(ctx, opciones[i].color, posicionX, posicionY, radio, aRadianes(sector.inicio) + incremento, aRadianes(sector.fin) + incremento);
+    });
 }
 
 function rellenarCirculo(ctx: CanvasRenderingContext2D, color: string, posicionX: number, posicionY: number, radio: number, anguloInicio: number, anguloFinal: number) {
@@ -49,8 +43,8 @@ function decorarRuleta(ctx: CanvasRenderingContext2D, tamano: number, opciones: 
     if (opciones.length > 1) {
         ctx.strokeStyle = "#141415";
         ctx.lineWidth = Math.max(1.5, tamano * 0.004);
-        for (let i = 0; i < opciones.length; i++) {
-            const angulo = ((360 / opciones.length) * i * Math.PI) / 180;
+        for (const sector of sectores(opciones)) {
+            const angulo = (sector.inicio * Math.PI) / 180;
             ctx.beginPath();
             ctx.moveTo(centro, centro);
             ctx.lineTo(centro + radio * Math.cos(angulo), centro + radio * Math.sin(angulo));

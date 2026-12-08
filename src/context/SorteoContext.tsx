@@ -2,12 +2,9 @@
 
 import React, { createContext, useState, } from 'react';
 import type { ReactNode, Dispatch, SetStateAction } from 'react';
+import type { OpcionGuardada as Opciones } from "../utils/almacenamiento";
 
 
-type Opciones = {
-    opcion: string;
-    color:string;
-}
 interface SorteoContextType {
     cantGanadores: number;
     setCantGanadores: Dispatch<SetStateAction<number>>;

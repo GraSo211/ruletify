@@ -38,7 +38,7 @@ export function importarTexto(
             continue;
         }
         vistos.add(clave);
-        opciones.push({ opcion: nombre, color: siguienteColor(opciones) });
+        opciones.push({ opcion: nombre, color: siguienteColor(opciones), peso: 1 });
         agregadas++;
     }
     return { opciones, agregadas, omitidas };

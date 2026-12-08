@@ -3,6 +3,7 @@ import CartelProblema from "../components/CartelProblema";
 import Icono from "../components/Icono";
 import { PALETA_RULETA } from "../utils/paleta";
 import { esPegadoMultiple, importarTexto } from "../utils/importar";
+import { PESO_MAX, PESO_MIN } from "../utils/ruleta";
 import { useContext, useRef, useState, type ChangeEvent } from "react";
 import SorteoContext from "../context/SorteoContext";
 
@@ -43,6 +44,10 @@ export default function GestorOpciones() {
         if (nuevasOpciones.length <= 2) {
             setCantGanadores(1);
         }
+    };
+
+    const cambiarPeso = (index: number, delta: number) => {
+        setOpciones(opciones.map((o, i) => (i === index ? { ...o, peso: Math.min(PESO_MAX, Math.max(PESO_MIN, o.peso + delta)) } : o)));
     };
 
     const vaciarLista = () => {
@@ -89,7 +94,7 @@ export default function GestorOpciones() {
             return;
         }
 
-        setOpciones([...opciones, { opcion: nombre, color: siguienteColor() }]);
+        setOpciones([...opciones, { opcion: nombre, color: siguienteColor(), peso: 1 }]);
 
         if (inputOpcionRef.current) {
             inputOpcionRef.current.value = "";
@@ -140,7 +145,7 @@ export default function GestorOpciones() {
                 <div className="barra-scroll relative h-full w-full overflow-x-hidden overflow-y-auto pr-2">
                     <ul className="flex w-full flex-col gap-2 pb-2">
                         {opciones.map((opcion, index) => (
-                            <ElementoOpcion key={index} texto={opcion.opcion} color={opcion.color} eliminarOpcion={eliminarOpcion} index={index}></ElementoOpcion>
+                            <ElementoOpcion key={index} texto={opcion.opcion} color={opcion.color} peso={opcion.peso} cambiarPeso={cambiarPeso} eliminarOpcion={eliminarOpcion} index={index}></ElementoOpcion>
                         ))}
                     </ul>
                     <CartelProblema></CartelProblema>

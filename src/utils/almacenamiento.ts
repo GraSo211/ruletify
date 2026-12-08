@@ -1,9 +1,10 @@
 import { MAX_LARGO } from "./importar";
+import { PESO_MAX, PESO_MIN } from "./ruleta";
 
 const CLAVE = "ruletify:v1";
 const MAX_GANADORES = 5;
 
-export type OpcionGuardada = { opcion: string; color: string };
+export type OpcionGuardada = { opcion: string; color: string; peso: number };
 export type EstadoGuardado = { opciones: OpcionGuardada[]; cantGanadores: number };
 
 function normalizarCantidad(valor: unknown, totalOpciones: number): number {
@@ -22,7 +23,8 @@ export function sanearOpciones(crudo: unknown): OpcionGuardada[] {
         const clave = nombre.toLowerCase();
         if (nombre === "" || vistos.has(clave)) continue;
         vistos.add(clave);
-        opciones.push({ opcion: nombre, color: item.color });
+        const peso = Number.isInteger(item.peso) && item.peso >= PESO_MIN && item.peso <= PESO_MAX ? item.peso : PESO_MIN;
+        opciones.push({ opcion: nombre, color: item.color, peso });
     }
     return opciones;
 }

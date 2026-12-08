@@ -7,11 +7,8 @@ import { cargarEstado, guardarEstado } from "../utils/almacenamiento";
 import { agregarEntrada } from "../utils/historial";
 import "./RuletaAllSection.css";
 import { SwitchTransition, CSSTransition } from "react-transition-group";
+import type { OpcionGuardada as Opciones } from "../utils/almacenamiento";
 
-type Opciones = {
-    opcion: string;
-    color: string;
-};
 
 export default function RuletaAllSection() {
     const [inicial] = useState(cargarEstado);
