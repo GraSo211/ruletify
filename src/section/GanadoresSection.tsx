@@ -1,14 +1,32 @@
-import React, { useContext, useEffect, forwardRef, useRef } from "react";
+import React, { useContext, useEffect, forwardRef, useRef, useState } from "react";
 import SorteoContext from "../context/SorteoContext";
 import FilaGanador from "../components/FilaGanador";
 import Icono from "../components/Icono";
 import { PALETA_CONFETI } from "../utils/paleta";
+import { compartirImagen, descargarImagen, generarImagen, puedeCompartirArchivos } from "../utils/imagenResultado";
 // @ts-ignore
 import ConfettiGenerator from "confetti-js";
 
 const GanadoresSection = forwardRef<HTMLDivElement>((props, ref) => {
-    const { ganadores, setGanadores, setSortear, setMensajeG, setCantRuletasFinalizadas, setFinRuleta, setReset } = useContext(SorteoContext);
+    const { ganadores, opciones, setGanadores, setSortear, setMensajeG, setCantRuletasFinalizadas, setFinRuleta, setReset } = useContext(SorteoContext);
     const canvasGanador = useRef(null);
+    const [fechaSorteo] = useState(() => new Date());
+    const [puedeCompartir] = useState(puedeCompartirArchivos);
+    const [generando, setGenerando] = useState(false);
+
+    const manejarImagen = async (accion: "compartir" | "descargar") => {
+        if (generando) return;
+        setGenerando(true);
+        try {
+            const blob = await generarImagen(ganadores, opciones.length, fechaSorteo);
+            if (accion === "compartir") await compartirImagen(blob);
+            else descargarImagen(blob);
+        } catch {
+            setMensajeG("No se pudo generar la imagen");
+        } finally {
+            setGenerando(false);
+        }
+    };
 
     useEffect(() => {
         if (canvasGanador.current) {
@@ -85,13 +103,40 @@ const GanadoresSection = forwardRef<HTMLDivElement>((props, ref) => {
                 </section>
             </div>
 
-            <button
-                onClick={handleReset}
-                className="relative z-40 flex h-12 w-full items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-raised text-base font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-card active:scale-[0.98]"
-            >
-                <Icono nombre="girar" tamano={18} className="text-ink-2" />
-                Sortear de nuevo
-            </button>
+            <div className="relative z-40 flex flex-col gap-3">
+                <div className="flex gap-3">
+                    {puedeCompartir && (
+                        <button
+                            onClick={() => manejarImagen("compartir")}
+                            disabled={generando}
+                            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-brass text-base font-medium text-on-brass transition-[background-color,transform] duration-150 hover:bg-brass-hover active:scale-[0.98] disabled:opacity-60"
+                        >
+                            <Icono nombre="compartir" tamano={18} />
+                            Compartir imagen
+                        </button>
+                    )}
+                    <button
+                        onClick={() => manejarImagen("descargar")}
+                        disabled={generando}
+                        className={
+                            puedeCompartir
+                                ? "flex h-12 items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-raised px-4 text-base font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-card active:scale-[0.98] disabled:opacity-60"
+                                : "flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-brass text-base font-medium text-on-brass transition-[background-color,transform] duration-150 hover:bg-brass-hover active:scale-[0.98] disabled:opacity-60"
+                        }
+                        aria-label="Descargar imagen"
+                    >
+                        <Icono nombre="descargar" tamano={18} />
+                        {puedeCompartir ? "" : "Descargar imagen"}
+                    </button>
+                </div>
+                <button
+                    onClick={handleReset}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-raised text-base font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-card active:scale-[0.98]"
+                >
+                    <Icono nombre="girar" tamano={18} className="text-ink-2" />
+                    Sortear de nuevo
+                </button>
+            </div>
         </div>
     );
 });
