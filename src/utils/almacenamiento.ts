@@ -11,6 +11,21 @@ function normalizarCantidad(valor: unknown, totalOpciones: number): number {
     return Math.min(Math.max(n, 1), MAX_GANADORES, totalOpciones - 1);
 }
 
+export function sanearOpciones(crudo: unknown): OpcionGuardada[] {
+    if (!Array.isArray(crudo)) return [];
+    const vistos = new Set<string>();
+    const opciones: OpcionGuardada[] = [];
+    for (const item of crudo) {
+        if (!item || typeof item.opcion !== "string" || typeof item.color !== "string") continue;
+        const nombre = item.opcion.trim().slice(0, MAX_LARGO);
+        const clave = nombre.toLowerCase();
+        if (nombre === "" || vistos.has(clave)) continue;
+        vistos.add(clave);
+        opciones.push({ opcion: nombre, color: item.color });
+    }
+    return opciones;
+}
+
 export function cargarEstado(): EstadoGuardado {
     const vacio: EstadoGuardado = { opciones: [], cantGanadores: 1 };
     try {
@@ -19,16 +34,7 @@ export function cargarEstado(): EstadoGuardado {
         const datos = JSON.parse(crudo);
         if (!datos || typeof datos !== "object" || !Array.isArray(datos.opciones)) return vacio;
 
-        const vistos = new Set<string>();
-        const opciones: OpcionGuardada[] = [];
-        for (const item of datos.opciones) {
-            if (!item || typeof item.opcion !== "string" || typeof item.color !== "string") continue;
-            const nombre = item.opcion.trim().slice(0, MAX_LARGO);
-            const clave = nombre.toLowerCase();
-            if (nombre === "" || vistos.has(clave)) continue;
-            vistos.add(clave);
-            opciones.push({ opcion: nombre, color: item.color });
-        }
+        const opciones = sanearOpciones(datos.opciones);
         return { opciones, cantGanadores: normalizarCantidad(datos.cantGanadores, opciones.length) };
     } catch {
         return vacio;

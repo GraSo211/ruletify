@@ -4,6 +4,7 @@ import GeneradorRuleta from "./GeneradorRuleta";
 import SorteoContext from "../context/SorteoContext";
 import GanadoresSection from "./GanadoresSection";
 import { cargarEstado, guardarEstado } from "../utils/almacenamiento";
+import { agregarEntrada } from "../utils/historial";
 import "./RuletaAllSection.css";
 import { SwitchTransition, CSSTransition } from "react-transition-group";
 
@@ -27,6 +28,16 @@ export default function RuletaAllSection() {
     useEffect(() => {
         guardarEstado({ opciones, cantGanadores });
     }, [opciones, cantGanadores]);
+
+    useEffect(() => {
+        if (!finRuleta || ganadores.length === 0) return;
+        agregarEntrada({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            fecha: new Date().toISOString(),
+            opciones,
+            ganadores: ganadores.map((g) => g.opcion),
+        });
+    }, [finRuleta]);
 
     return (
         <div className="relative min-h-screen w-full flex flex-col lg:flex-row bg-page">

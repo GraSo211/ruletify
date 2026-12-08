@@ -3,6 +3,7 @@ import "../styles/sorteo.css";
 import SelectorGanadores from "../components/SelectorGanadores";
 import GestorOpciones from "../components/GestorOpciones";
 import BotonComenzar from "../components/BotonComenzar";
+import HistorialSorteos from "../components/HistorialSorteos";
 
 const GestorDatosSorteo = forwardRef<HTMLDivElement>((props, ref) => {
   return (
@@ -18,6 +19,7 @@ const GestorDatosSorteo = forwardRef<HTMLDivElement>((props, ref) => {
 
       <SelectorGanadores />
       <GestorOpciones />
+      <HistorialSorteos />
       {window.innerWidth < 1000 ? <div className="flex justify-center"><BotonComenzar /></div> : ""}
     </div>
   );
