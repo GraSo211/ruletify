@@ -14,3 +14,6 @@ Ruleta dibujada en la imagen, temas o tamaños, copiar al portapapeles, enlace c
 
 ## Verificación
 `astro check`; PNG con 1, 3 y 5 ganadores y nombres largos revisados a ojo; descarga real desde el botón. La hoja de compartir del móvil no se puede probar en este entorno.
+
+## Cambio posterior (2026-12-08): copiar al portapapeles
+A petición del usuario, la acción principal pasa a ser "Copiar imagen" (Clipboard API, `ClipboardItem` con la promesa de la imagen para no perder el gesto del usuario en Safari). Orden de prioridad: copiar, compartir, descargar; la primera disponible es el botón principal y las demás quedan como botones de solo icono. Tras copiar, el botón muestra "Imagen copiada" 2 segundos. Si el navegador no puede copiar imágenes, se vuelve al comportamiento anterior.

@@ -3,26 +3,45 @@ import SorteoContext from "../context/SorteoContext";
 import FilaGanador from "../components/FilaGanador";
 import Icono from "../components/Icono";
 import { PALETA_CONFETI } from "../utils/paleta";
-import { compartirImagen, descargarImagen, generarImagen, puedeCompartirArchivos } from "../utils/imagenResultado";
+import { compartirImagen, copiarImagen, descargarImagen, generarImagen, puedeCompartirArchivos, puedeCopiarImagen } from "../utils/imagenResultado";
 // @ts-ignore
 import ConfettiGenerator from "confetti-js";
+
+type Accion = "copiar" | "compartir" | "descargar";
+const ETIQUETA: Record<Accion, string> = { copiar: "Copiar imagen", compartir: "Compartir imagen", descargar: "Descargar imagen" };
+const ICONO = { copiar: "copiar", compartir: "compartir", descargar: "descargar" } as const;
 
 const GanadoresSection = forwardRef<HTMLDivElement>((props, ref) => {
     const { ganadores, opciones, setGanadores, setSortear, setMensajeG, setCantRuletasFinalizadas, setFinRuleta, setReset } = useContext(SorteoContext);
     const canvasGanador = useRef(null);
     const [fechaSorteo] = useState(() => new Date());
-    const [puedeCompartir] = useState(puedeCompartirArchivos);
+    const [disponibles] = useState<Accion[]>(() => {
+        const lista: Accion[] = [];
+        if (puedeCopiarImagen()) lista.push("copiar");
+        if (puedeCompartirArchivos()) lista.push("compartir");
+        lista.push("descargar");
+        return lista;
+    });
+    const principal = disponibles[0];
     const [generando, setGenerando] = useState(false);
+    const [copiado, setCopiado] = useState(false);
 
-    const manejarImagen = async (accion: "compartir" | "descargar") => {
+    const manejarImagen = async (accion: Accion) => {
         if (generando) return;
         setGenerando(true);
         try {
-            const blob = await generarImagen(ganadores, opciones.length, fechaSorteo);
-            if (accion === "compartir") await compartirImagen(blob);
-            else descargarImagen(blob);
+            const imagen = generarImagen(ganadores, opciones.length, fechaSorteo);
+            if (accion === "copiar") {
+                await copiarImagen(imagen);
+                setCopiado(true);
+                setTimeout(() => setCopiado(false), 2000);
+            } else if (accion === "compartir") {
+                await compartirImagen(await imagen);
+            } else {
+                descargarImagen(await imagen);
+            }
         } catch {
-            setMensajeG("No se pudo generar la imagen");
+            setMensajeG(accion === "copiar" ? "No se pudo copiar la imagen" : "No se pudo generar la imagen");
         } finally {
             setGenerando(false);
         }
@@ -105,29 +124,26 @@ const GanadoresSection = forwardRef<HTMLDivElement>((props, ref) => {
 
             <div className="relative z-40 flex flex-col gap-3">
                 <div className="flex gap-3">
-                    {puedeCompartir && (
-                        <button
-                            onClick={() => manejarImagen("compartir")}
-                            disabled={generando}
-                            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-brass text-base font-medium text-on-brass transition-[background-color,transform] duration-150 hover:bg-brass-hover active:scale-[0.98] disabled:opacity-60"
-                        >
-                            <Icono nombre="compartir" tamano={18} />
-                            Compartir imagen
-                        </button>
-                    )}
                     <button
-                        onClick={() => manejarImagen("descargar")}
+                        onClick={() => manejarImagen(principal)}
                         disabled={generando}
-                        className={
-                            puedeCompartir
-                                ? "flex h-12 items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-raised px-4 text-base font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-card active:scale-[0.98] disabled:opacity-60"
-                                : "flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-brass text-base font-medium text-on-brass transition-[background-color,transform] duration-150 hover:bg-brass-hover active:scale-[0.98] disabled:opacity-60"
-                        }
-                        aria-label="Descargar imagen"
+                        className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-brass text-base font-medium text-on-brass transition-[background-color,transform] duration-150 hover:bg-brass-hover active:scale-[0.98] disabled:opacity-60"
                     >
-                        <Icono nombre="descargar" tamano={18} />
-                        {puedeCompartir ? "" : "Descargar imagen"}
+                        <Icono nombre={principal === "copiar" && copiado ? "check" : ICONO[principal]} tamano={18} />
+                        {principal === "copiar" && copiado ? "Imagen copiada" : ETIQUETA[principal]}
                     </button>
+                    {disponibles.slice(1).map((accion) => (
+                        <button
+                            key={accion}
+                            onClick={() => manejarImagen(accion)}
+                            disabled={generando}
+                            aria-label={ETIQUETA[accion]}
+                            title={ETIQUETA[accion]}
+                            className="flex size-12 items-center justify-center rounded-[10px] border border-line-strong bg-raised text-ink transition-[background-color,transform] duration-150 hover:bg-card active:scale-[0.98] disabled:opacity-60"
+                        >
+                            <Icono nombre={ICONO[accion]} tamano={18} />
+                        </button>
+                    ))}
                 </div>
                 <button
                     onClick={handleReset}

@@ -156,3 +156,15 @@ export async function compartirImagen(blob: Blob): Promise<void> {
         throw e;
     }
 }
+
+export function puedeCopiarImagen(): boolean {
+    return typeof ClipboardItem !== "undefined" && typeof navigator.clipboard?.write === "function";
+}
+
+/**
+ * Copia la imagen al portapapeles. Acepta una promesa para que la copia se inicie dentro del gesto
+ * del usuario aunque la imagen tarde en generarse (Safari lo exige).
+ */
+export async function copiarImagen(blob: Blob | Promise<Blob>): Promise<void> {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+}
