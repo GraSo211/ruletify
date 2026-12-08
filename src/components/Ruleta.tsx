@@ -79,6 +79,9 @@ const Ruleta = function Ruleta({ id, opcionesP, nombreGanador, anchoAlto, girar,
     const { sortear, finRuleta, cantRuletasFinalizadas, setCantRuletasFinalizadas, cantGanadores, setReset, reset } = useContext(SorteoContext);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const spanGanadorRef = useRef<HTMLCanvasElement>(null);
+    // El reinicio dibuja con retraso: debe usar las opciones vigentes, no las del render en que se pulsó.
+    const opcionesActualesRef = useRef(opcionesP);
+    opcionesActualesRef.current = opcionesP;
 
     useEffect(() => {
         if (!finRuleta && reset) {
@@ -88,8 +91,8 @@ const Ruleta = function Ruleta({ id, opcionesP, nombreGanador, anchoAlto, girar,
                 const ctx = canvas.getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                crearCirculo(ctx, canvas.width / 2, canvas.width / 2, canvas.width * 0.48, opcionesP, 0);
-                decorarRuleta(ctx, canvas.width, opcionesP);
+                crearCirculo(ctx, canvas.width / 2, canvas.width / 2, canvas.width * 0.48, opcionesActualesRef.current, 0);
+                decorarRuleta(ctx, canvas.width, opcionesActualesRef.current);
                 canvas.style.transform = `rotate(0deg)`;
                 spanGanadorRef.current?.classList.add("hidden");
             }, 500)
