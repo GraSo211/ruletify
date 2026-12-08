@@ -1,6 +1,7 @@
+import { MAX_LARGO } from "./importar";
+
 const CLAVE = "ruletify:v1";
 const MAX_GANADORES = 5;
-const MAX_LARGO = 40;
 
 export type OpcionGuardada = { opcion: string; color: string };
 export type EstadoGuardado = { opciones: OpcionGuardada[]; cantGanadores: number };

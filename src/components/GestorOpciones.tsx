@@ -2,6 +2,7 @@ import ElementoOpcion from "../components/ElementoOpcion";
 import CartelProblema from "../components/CartelProblema";
 import Icono from "../components/Icono";
 import { PALETA_RULETA } from "../utils/paleta";
+import { esPegadoMultiple, importarTexto } from "../utils/importar";
 import { useContext, useRef, useState, type ChangeEvent } from "react";
 import SorteoContext from "../context/SorteoContext";
 
@@ -12,10 +13,10 @@ export default function GestorOpciones() {
 
     const inputOpcionRef = useRef<HTMLInputElement>(null);
 
-    function siguienteColor() {
-        const usados = opciones.map((o) => o.color);
-        const primero = opciones[0]?.color;
-        const ultimo = opciones[opciones.length - 1]?.color;
+    function siguienteColor(lista: { color: string }[] = opciones) {
+        const usados = lista.map((o) => o.color);
+        const primero = lista[0]?.color;
+        const ultimo = lista[lista.length - 1]?.color;
         const vecinos = (c: string) => c !== primero && c !== ultimo;
 
         // Primero colores de la paleta sin usar que no choquen con los vecinos del nuevo sector.
@@ -48,6 +49,21 @@ export default function GestorOpciones() {
         setOpciones([]);
         setCantGanadores(1);
         setMensajeG("");
+    };
+
+    const handlePegar = (e: React.ClipboardEvent<HTMLInputElement>) => {
+        const pegado = e.clipboardData.getData("text");
+        if (!esPegadoMultiple(pegado)) return;
+        e.preventDefault();
+
+        const { opciones: nuevas, agregadas, omitidas } = importarTexto(pegado, opciones, siguienteColor);
+        if (agregadas > 0) setOpciones(nuevas);
+        const omitidasTxt = omitidas > 0 ? ` (${omitidas} ${omitidas === 1 ? "omitida" : "omitidas"})` : "";
+        setMensajeG(
+            agregadas > 0
+                ? `Se ${agregadas === 1 ? "añadió 1 opción" : `añadieron ${agregadas} opciones`}${omitidasTxt}`
+                : `No se añadió ninguna opción${omitidasTxt}`,
+        );
     };
 
     const handleText =(e: ChangeEvent<HTMLInputElement>) => {
@@ -106,7 +122,8 @@ export default function GestorOpciones() {
                         ref={inputOpcionRef}
                         onChange={handleText}
                         onKeyDown={handleSubmitInput}
-                        placeholder="Nueva opción"
+                        onPaste={handlePegar}
+                        placeholder="Nueva opción o pega una lista"
                         maxLength={40}
                         aria-label="Nueva opción"
                         className="h-10 flex-1 rounded-lg border border-line bg-raised px-3 text-sm text-ink placeholder:text-ink-3 transition-colors duration-150 hover:border-line-strong focus:border-brass focus:outline-hidden"
